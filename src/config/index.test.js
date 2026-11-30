@@ -89,7 +89,6 @@ describe('Config', () => {
             refreshtokenexpirationtime: '2D',
             initialuserusername: 'cliuser',
             initialuserpassword: 'clipass',
-            studio: true,
             extensions: '/some/path',
           },
         },
@@ -109,7 +108,6 @@ describe('Config', () => {
       expect(config.refreshTokenExpirationTime).toBe('2D');
       expect(config.initialUserUsername).toBe('cliuser');
       expect(config.initialUserPassword).toBe('clipass');
-      expect(config.startWithStudio).toBe(true);
       expect(config.extensions.path).toBe('/some/path');
     });
 

@@ -45,7 +45,6 @@
     "helmet": "^8.3.0",
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
-    "soul-studio": "^0.0.3",
     "swagger-ui-express": "^5.0.1",
     "winston": "^3.19.0",
     "ws": "^8.21.3",

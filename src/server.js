@@ -10,42 +10,16 @@ const logger = require('./utils/logger');
 const { removeRevokedRefreshTokens } = require('./controllers/auth');
 const { authConstants } = require('./constants');
 
-if (config.startWithStudio) {
-  (async () => {
-    const { handler: soulStudioHandler } =
-      await import('soul-studio/build/handler.js');
-    // Deliberately not `app.use('/studio', soulStudioHandler)`: Express
-    // strips the mount prefix from `req.url` before invoking a path-mounted
-    // middleware, but soul-studio's adapter-node build has `paths.base:
-    // '/studio'` baked in at build time and resolves its own routes
-    // against the *unstripped* URL -- so a stripped `/login` never matches
-    // its `/studio/login` route and every request 404s. Mounting at the
-    // root and filtering by path ourselves leaves `req.url` untouched.
-    app.use((req, res, next) => {
-      if (req.url === '/studio' || req.url.startsWith('/studio/')) {
-        return soulStudioHandler(req, res, next);
-      }
-      next();
-    });
-  })();
-}
-
 const server = http.createServer(app);
 
 const port = config.port;
 
 const baseURL = `http://localhost:${port}`;
 const coreURL = `${baseURL}/api/`;
-const studioURL = `${baseURL}/studio/`;
 
 server.listen(port, () => {
   console.log(`Soul is running...`);
   console.log(` > Core API at ${coreURL}`);
-
-  if (config.startWithStudio) {
-    console.log(` > Studio at ${studioURL}`);
-    require('child_process').exec(`open ${studioURL}`);
-  }
 });
 
 server.on('upgrade', (request, socket, head) => {

@@ -31,8 +31,6 @@ const envVarsSchema = Joi.object()
     COOKIE_SAMESITE: Joi.string().valid('lax', 'strict', 'none').default('lax'),
     COOKIE_SECURE: Joi.boolean().default(false),
 
-    START_WITH_STUDIO: Joi.boolean().default(false),
-
     INITIAL_USER_USERNAME: Joi.string(),
     INITIAL_USER_PASSWORD: Joi.string(),
 
@@ -153,6 +151,4 @@ module.exports = {
     sameSite: envVars.COOKIE_SAMESITE,
     secure: envVars.COOKIE_SECURE,
   },
-
-  startWithStudio: argv.studio || envVars.START_WITH_STUDIO,
 };

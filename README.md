@@ -76,7 +76,6 @@ Options:
   --ar,      --anonrole                              Role name for requests without a token              [string]
   --atet,    --accesstokenexpirationtime             Access Token Expiration Time    (Default: 5H)       [string]
   --rtet,    --refreshtokenexpirationtime            Refresh Token Expiration Time   (Default: 1D)       [string]
-  -S,       --studio                                 Start Soul Studio in parallel
   --help                                             Show help
 
 ```
