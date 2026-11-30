@@ -34,7 +34,7 @@
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^13.0.3",
     "body-parser": "^2.4.0",
-    "check-password-strength": "^2.0.7",
+    "check-password-strength": "^3.0.0",
     "cookie": "^2.0.2",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
