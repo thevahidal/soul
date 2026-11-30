@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/thevahidal/soul/compare/soul-cli-v0.12.2...soul-cli-v0.13.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove built-in Soul Studio integration ([#297](https://github.com/thevahidal/soul/issues/297))
+
+### Features
+
+* remove built-in Soul Studio integration ([#297](https://github.com/thevahidal/soul/issues/297)) ([f3871f3](https://github.com/thevahidal/soul/commit/f3871f3f94ec85876287a6af37eb778e19a61eec))
+
+
+### Bug Fixes
+
+* **deps:** bump dotenv from 17.4.2 to 18.0.10 ([#296](https://github.com/thevahidal/soul/issues/296)) ([948a602](https://github.com/thevahidal/soul/commit/948a6028cca71fc09b8c9bc491d5ce0b09414cb4))
+* **deps:** bump joi from 18.3.1 to 18.3.2 ([#295](https://github.com/thevahidal/soul/issues/295)) ([92f77f5](https://github.com/thevahidal/soul/commit/92f77f52abe1e328c882f699b4e4e36844fe6ee5))
+* **deps:** bump ws from 8.21.3 to 8.23.0 ([#293](https://github.com/thevahidal/soul/issues/293)) ([448c8b2](https://github.com/thevahidal/soul/commit/448c8b272103f0f0d31d93e4ec93da028c96dc16))
+* **deps:** release production dependency updates ([#291](https://github.com/thevahidal/soul/issues/291)) ([a33d1a4](https://github.com/thevahidal/soul/commit/a33d1a456bc27354e1cdf4040508e5a7f0709f78))
+
 ## [0.12.2](https://github.com/thevahidal/soul/compare/soul-cli-v0.12.1...soul-cli-v0.12.2) (2026-11-27)
 
 
