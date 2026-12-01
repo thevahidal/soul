@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/thevahidal/soul/compare/soul-cli-v0.13.0...soul-cli-v0.14.0) (2026-12-01)
+
+
+### Features
+
+* publish Docker image to GHCR on release ([#298](https://github.com/thevahidal/soul/issues/298)) ([dca6ea9](https://github.com/thevahidal/soul/commit/dca6ea91aa921a9ad86985a74d697c1edad9727e))
+
 ## [0.13.0](https://github.com/thevahidal/soul/compare/soul-cli-v0.12.2...soul-cli-v0.13.0) (2026-11-30)
 
 
