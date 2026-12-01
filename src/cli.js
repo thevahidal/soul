@@ -112,6 +112,7 @@ if (process.env.NO_CLI !== 'true') {
           demandOption: false,
         });
     })
+    .parserConfiguration({ 'duplicate-arguments-array': false })
     .help(true).argv;
 }
 

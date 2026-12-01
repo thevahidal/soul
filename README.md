@@ -12,38 +12,16 @@
 
 ### Docker
 
-> This is a convenient way to run Soul without worrying about your local Node.js version. Soul requires Node.js `22.x`, `24.x`, or `26.x` (see `engines` in `package.json`) since its [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) dependency requires Node 22 or newer.
-
-Using the following Dockerfile:
-
-<details>
-  <summary>Dockerfile</summary>
-
-```nginx
-# node:22-alpine amd64
-FROM node@sha256:76789712cd1ae89a1225eac9077010d68987a423588042dac30446f502f1858c AS node
-
-WORKDIR /app
-
-ENV NODE_ENV="production"
-
-COPY package-lock.json package.json ./
-
-# python3/build-base are a fallback in case no prebuilt native binary matches
-
-# this platform (e.g. non-amd64/arm64 or a libc variant without a prebuild)
-
-RUN apk update && apk add python3 build-base && npm ci
-
-COPY . .
-
-CMD [ "npm", "start" ]
-
+```bash
+docker run -p 8000:8000 -v "$PWD:/data" ghcr.io/thevahidal/soul
 ```
 
-</details>
+The database is stored at `/data/db.sqlite`. Any `soul` option below can be appended, for example to enable auth:
 
-You can proceed [to building the application](https://docs.docker.com/get-started/workshop/02_our_app/#build-the-apps-image).
+```bash
+docker run -p 8000:8000 -v "$PWD:/data" ghcr.io/thevahidal/soul \
+  -a --ts <your-token-secret> --iuu admin --iup <your-password>
+```
 
 ### npm
 
