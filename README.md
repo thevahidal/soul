@@ -16,7 +16,12 @@
 docker run -p 8000:8000 -v "$PWD:/data" ghcr.io/thevahidal/soul -d /data/db.sqlite
 ```
 
-Any `soul` option below can be appended to `docker run`. The database lives in the mounted `/data` folder.
+Any `soul` option below can be appended to `docker run`. The database lives in the mounted `/data` folder. For example, with auth enabled:
+
+```bash
+docker run -p 8000:8000 -v "$PWD:/data" ghcr.io/thevahidal/soul -d /data/db.sqlite \
+  -a --ts <your-token-secret> --iuu admin --iup <your-password>
+```
 
 ### npm
 
