@@ -90,6 +90,24 @@ describe('CLI (spawned as a real subprocess)', () => {
     expect(result.stdout).toContain('updated successfully');
   });
 
+  it('uses the last value when an option is repeated', () => {
+    const result = runCli([
+      '-d',
+      '/nonexistent/dir/soul.db',
+      '-d',
+      ':memory:',
+      '-a',
+      '--ts=test-secret-0123456789',
+      '--iuu=admin',
+      '--iup=Str0ngTestPw!1',
+      'updatesuperuser',
+      '--id=1',
+      '--is_superuser=true',
+    ]);
+
+    expect(result.stdout).toContain('updated successfully');
+  });
+
   it('starts the server and shuts down cleanly on SIGTERM', (done) => {
     const child = spawn(
       'node',
