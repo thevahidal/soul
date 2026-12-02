@@ -21,6 +21,7 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - id: release
         uses: googleapis/release-please-action@v4
@@ -63,7 +64,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
-          tags: type=semver,pattern={{version}},value=${{ needs.release-please.outputs.tag_name }}
+          tags: type=semver,pattern={{version}},value=${{ needs.release-please.outputs.version }}
       - uses: docker/build-push-action@v6
         with:
           context: .
