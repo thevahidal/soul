@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.0...soul-cli-v0.14.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* use plain version for Docker image tags ([#301](https://github.com/thevahidal/soul/issues/301)) ([357df25](https://github.com/thevahidal/soul/commit/357df2533c050a38ea1293523494fa908e2d4f08))
+
 ## [0.14.0](https://github.com/thevahidal/soul/compare/soul-cli-v0.13.0...soul-cli-v0.14.0) (2026-12-01)
 
 
