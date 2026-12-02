@@ -4,7 +4,8 @@
     ".": {
       "release-type": "node",
       "package-name": "soul-cli",
-      "bump-minor-pre-major": true
+      "bump-minor-pre-major": true,
+      "extra-files": ["SECURITY.md"]
     }
   }
 }
