@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.2](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.1...soul-cli-v0.14.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump ws from 8.23.0 to 8.23.1 ([#305](https://github.com/thevahidal/soul/issues/305)) ([feb09d6](https://github.com/thevahidal/soul/commit/feb09d6f4a60df4d35f963fcdd7d00e54534ed64))
+
 ## [0.14.1](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.0...soul-cli-v0.14.1) (2026-12-02)
 
 
