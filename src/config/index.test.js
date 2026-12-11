@@ -78,6 +78,24 @@ describe('Config', () => {
     expect(config.cookie.secure).toBe(false);
   });
 
+  it('reads websocket limits from env and defaults to 64 KiB / 20', () => {
+    process.env.WS_MAX_PAYLOAD_BYTES = '1024';
+    process.env.WS_MAX_CONNECTIONS_PER_IP = '5';
+    jest.resetModules();
+    expect(require('./index').websocket).toEqual({
+      maxPayload: 1024,
+      maxConnectionsPerIp: 5,
+    });
+
+    delete process.env.WS_MAX_PAYLOAD_BYTES;
+    delete process.env.WS_MAX_CONNECTIONS_PER_IP;
+    jest.resetModules();
+    expect(require('./index').websocket).toEqual({
+      maxPayload: 65536,
+      maxConnectionsPerIp: 20,
+    });
+  });
+
   it('throws when the environment fails schema validation', () => {
     process.env.NODE_ENV = 'not-a-real-environment';
 

@@ -60,6 +60,8 @@ Options:
 
 NOTE: If `--cors` is left at its default (or explicitly set to `*`), cookie-based credentials (used for auth) are disabled on cross-origin requests, since browsers reject the combination of a wildcard origin with credentials. Pass an explicit comma-separated origin list via `--cors` to allow authenticated cross-origin requests.
 
+NOTE: Realtime subscriptions are served only at `ws://localhost:8000/ws/tables/<table>`. Browser WebSocket connections whose `Origin` is not in the CORS whitelist are rejected. Limits are set with environment variables: `WS_MAX_PAYLOAD_BYTES` (max incoming message size, default `65536`) and `WS_MAX_CONNECTIONS_PER_IP` (default `20`).
+
 Then to test Soul is working run the following command
 
 ```bash

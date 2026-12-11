@@ -3,7 +3,7 @@
 const http = require('http');
 
 const app = require('./index');
-const { wss } = require('./websocket');
+const { wss, handleUpgrade } = require('./websocket');
 const config = require('./config/index');
 const db = require('./db/index');
 const logger = require('./utils/logger');
@@ -22,11 +22,7 @@ server.listen(port, () => {
   console.log(` > Core API at ${coreURL}`);
 });
 
-server.on('upgrade', (request, socket, head) => {
-  wss.handleUpgrade(request, socket, head, (socket) => {
-    wss.emit('connection', socket, request);
-  });
-});
+server.on('upgrade', handleUpgrade);
 
 // remove revoked refresh tokens every X days
 const revokedTokensCleanupInterval = setInterval(
