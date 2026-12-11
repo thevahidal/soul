@@ -10,7 +10,7 @@ const requestWithSupertest = supertest(app);
 describe('Tables Endpoints', () => {
   it('GET /tables should return a list of all tables', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -35,7 +35,7 @@ describe('Tables Endpoints', () => {
     // `"cookies.csrftoken" is not allowed`, even though the actual auth
     // cookie is perfectly valid.
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -49,7 +49,7 @@ describe('Tables Endpoints', () => {
 
   it('POST /tables should reject creating a table with a reserved name', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -64,7 +64,7 @@ describe('Tables Endpoints', () => {
 
   it('POST /tables should create a new table and return generated schema', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -112,7 +112,7 @@ describe('Tables Endpoints', () => {
 
   it('POST /tables should create an index for every field with index: true', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -141,7 +141,7 @@ describe('Tables Endpoints', () => {
 
   it('GET /tables/:name should return schema of the table', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -158,7 +158,7 @@ describe('Tables Endpoints', () => {
 
   it('GET /tables/:name includes foreignKeys for a table with a foreign key column', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -184,7 +184,7 @@ describe('Tables Endpoints', () => {
 
   it('GET /tables/:name returns an empty foreignKeys array for a table with no foreign keys', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -200,7 +200,7 @@ describe('Tables Endpoints', () => {
   describe('SQL injection regression', () => {
     it('safely escapes a malicious column default value instead of executing it', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -229,7 +229,7 @@ describe('Tables Endpoints', () => {
 
     it('rejects a table name containing SQL metacharacters with a 400 before it reaches the query', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -243,7 +243,7 @@ describe('Tables Endpoints', () => {
 
     it('returns a 404 (not a 500) for a syntactically valid but nonexistent table name on GET /tables/:name', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -257,7 +257,7 @@ describe('Tables Endpoints', () => {
 
     it('rejects deleting a reserved system table', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -276,7 +276,7 @@ describe('Tables Endpoints', () => {
 
     it('rejects a crafted table name on DELETE with a 400 before it reaches the query', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -292,7 +292,7 @@ describe('Tables Endpoints', () => {
 
     it('returns a 404 (not a 500) when deleting a syntactically valid but nonexistent table name', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );

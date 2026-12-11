@@ -8,7 +8,12 @@ const { websocketSubscribers } = require('../websocket');
 
 const requestWithSupertest = supertest(app);
 
-const tokenFor = (payload) => generateToken(payload, config.tokenSecret, '1H');
+const tokenFor = (payload) =>
+  generateToken(
+    { subject: 'accessToken', ...payload },
+    config.tokenSecret,
+    '1H',
+  );
 
 const postBatch = async (operations, payload = { isSuperuser: true }) =>
   requestWithSupertest

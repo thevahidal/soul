@@ -5,6 +5,7 @@ const config = require('./config/index');
 const { decodeToken } = require('./utils/index');
 const logger = require('./utils/logger');
 const { authService } = require('./services');
+const { authConstants } = require('./constants');
 
 const wss = new WebSocketServer({ noServer: true });
 
@@ -63,7 +64,11 @@ wss.on('connection', async function (ws, request) {
     let payload = null;
     if (accessToken) {
       try {
-        payload = await decodeToken(accessToken, config.tokenSecret);
+        payload = await decodeToken(
+          accessToken,
+          config.tokenSecret,
+          authConstants.ACCESS_TOKEN_SUBJECT,
+        );
       } catch {
         ws.send(JSON.stringify({ message: 'Invalid access token' }));
         ws.close();

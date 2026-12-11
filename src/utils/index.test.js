@@ -1,3 +1,5 @@
+const jwt = require('jsonwebtoken');
+
 const {
   hashPassword,
   hashPasswordSync,
@@ -43,10 +45,38 @@ describe('utils', () => {
 
   describe('generateToken / decodeToken', () => {
     it('round-trips a payload through a signed token', async () => {
-      const token = await generateToken({ userId: 1 }, 'test-secret', '1H');
-      const decoded = await decodeToken(token, 'test-secret');
+      const token = await generateToken(
+        { subject: 'accessToken', userId: 1 },
+        'test-secret',
+        '1H',
+      );
+      const decoded = await decodeToken(token, 'test-secret', 'accessToken');
 
       expect(decoded.userId).toBe(1);
+    });
+
+    it('throws for a token with a different subject', async () => {
+      const token = await generateToken(
+        { subject: 'refreshToken', userId: 1 },
+        'test-secret',
+        '1H',
+      );
+
+      await expect(
+        decodeToken(token, 'test-secret', 'accessToken'),
+      ).rejects.toThrow('Invalid token');
+    });
+
+    it('throws for a token signed with a non-HS256 algorithm', async () => {
+      const token = jwt.sign(
+        { subject: 'accessToken', userId: 1 },
+        'test-secret',
+        { algorithm: 'HS512' },
+      );
+
+      await expect(
+        decodeToken(token, 'test-secret', 'accessToken'),
+      ).rejects.toThrow('Invalid token');
     });
 
     it('throws for a token signed with a different secret', async () => {
@@ -69,7 +99,12 @@ describe('utils', () => {
       // same second (identical iat/exp too) would produce byte-identical
       // tokens without a unique jti, letting revocation of one silently
       // revoke an unrelated concurrent session for that user.
-      const payload = { userId: 1, username: 'admin', isSuperuser: 'false' };
+      const payload = {
+        subject: 'accessToken',
+        userId: 1,
+        username: 'admin',
+        isSuperuser: 'false',
+      };
       const [tokenA, tokenB] = await Promise.all([
         generateToken(payload, 'test-secret', '1H'),
         generateToken(payload, 'test-secret', '1H'),
@@ -78,8 +113,8 @@ describe('utils', () => {
       expect(tokenA).not.toBe(tokenB);
 
       const [decodedA, decodedB] = await Promise.all([
-        decodeToken(tokenA, 'test-secret'),
-        decodeToken(tokenB, 'test-secret'),
+        decodeToken(tokenA, 'test-secret', 'accessToken'),
+        decodeToken(tokenB, 'test-secret', 'accessToken'),
       ]);
       expect(decodedA.jti).toBeDefined();
       expect(decodedA.jti).not.toBe(decodedB.jti);

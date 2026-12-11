@@ -1,7 +1,11 @@
 const config = require('../config');
 const { decodeToken } = require('../utils/index');
 const logger = require('../utils/logger');
-const { apiConstants, responseMessages } = require('../constants');
+const {
+  apiConstants,
+  authConstants,
+  responseMessages,
+} = require('../constants');
 const { authService } = require('../services');
 
 const { errorMessage } = responseMessages;
@@ -22,7 +26,11 @@ const authenticate = async (req, res, next) => {
 
   if (accessToken) {
     try {
-      req.user = await decodeToken(accessToken, config.tokenSecret);
+      req.user = await decodeToken(
+        accessToken,
+        config.tokenSecret,
+        authConstants.ACCESS_TOKEN_SUBJECT,
+      );
     } catch {
       // an invalid/expired access token is a routine client-side
       // condition, not an unexpected server error -- not logged as one.

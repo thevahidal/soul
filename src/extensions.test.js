@@ -228,7 +228,12 @@ describe('setupExtensions', () => {
       await setupExtensions(app, {});
 
       const token = await generateToken(
-        { username: 'ext-user', isSuperuser: false, roleIds: [1] },
+        {
+          subject: 'accessToken',
+          username: 'ext-user',
+          isSuperuser: false,
+          roleIds: [1],
+        },
         realConfig.tokenSecret,
         '1H',
       );
@@ -256,7 +261,12 @@ describe('setupExtensions', () => {
       await setupExtensions(app, {});
 
       const token = await generateToken(
-        { username: 'ext-user', isSuperuser: false, roleIds: [1] },
+        {
+          subject: 'accessToken',
+          username: 'ext-user',
+          isSuperuser: false,
+          roleIds: [1],
+        },
         realConfig.tokenSecret,
         '1H',
       );
@@ -284,7 +294,7 @@ describe('setupExtensions', () => {
       await setupExtensions(app, {});
 
       const token = await generateToken(
-        { username: 'ext-admin', isSuperuser: true },
+        { subject: 'accessToken', username: 'ext-admin', isSuperuser: true },
         realConfig.tokenSecret,
         '1H',
       );
@@ -320,7 +330,12 @@ describe('setupExtensions', () => {
       // the default role (role id 1) has read-only access to tables that
       // existed when it was created -- see createDefaultTables().
       const token = await generateToken(
-        { username: 'ext-reader', isSuperuser: false, roleIds: [1] },
+        {
+          subject: 'accessToken',
+          username: 'ext-reader',
+          isSuperuser: false,
+          roleIds: [1],
+        },
         realConfig.tokenSecret,
         '1H',
       );

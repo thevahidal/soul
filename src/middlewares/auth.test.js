@@ -71,6 +71,11 @@ describe('hasAccess', () => {
 
     await hasAccess(req, res, next);
 
+    expect(decodeToken).toHaveBeenCalledWith(
+      'token',
+      'test-secret',
+      'accessToken',
+    );
     expect(authService.hasTablePermission).toHaveBeenCalledWith({
       payload,
       tableName: 'items',

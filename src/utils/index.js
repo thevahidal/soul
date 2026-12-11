@@ -45,9 +45,12 @@ const generateToken = async (payload, secret, expiresIn) => {
   return jwt.sign(payload, secret, { expiresIn, jwtid: crypto.randomUUID() });
 };
 
-const decodeToken = async (token, secret) => {
+const decodeToken = async (token, secret, subject) => {
   try {
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
+    if (decoded.subject !== subject) {
+      throw new Error(`Expected a ${subject} token`);
+    }
     return decoded;
   } catch (error) {
     throw new Error('Invalid token', { cause: error });
