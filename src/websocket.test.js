@@ -172,7 +172,7 @@ describe('websocket', () => {
   describe('hardening', () => {
     const superuserCookie = async () =>
       `accessToken=${await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       )}`;
