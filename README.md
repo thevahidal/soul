@@ -169,6 +169,13 @@ npm install # Install dependencies
 npm run dev # Start the dev server
 ```
 
+## Request Limits
+
+- `MAX_PAGE_LIMIT` (default `1000`): maximum `_limit` accepted when listing rows.
+- `MAX_BATCH_OPERATIONS` (default `100`): maximum operations in one `/api/batch` request.
+
+Requests above these limits are rejected with `400`.
+
 ## Testing
 
 1. Set the `AUTH` variable to true in your `.env` file.

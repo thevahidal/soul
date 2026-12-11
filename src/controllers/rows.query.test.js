@@ -48,6 +48,11 @@ describe('Rows query params', () => {
     db.prepare('DROP TABLE IF EXISTS qtest').run();
   });
 
+  it('rejects a _limit above MAX_PAGE_LIMIT', async () => {
+    expect((await get('_limit=1000')).status).toEqual(200);
+    expect((await get('_limit=1001')).status).toEqual(400);
+  });
+
   describe('existing _filters behavior', () => {
     it('ANDs comma-separated filters', async () => {
       const res = await filter('category:fruit,price__gte:5');

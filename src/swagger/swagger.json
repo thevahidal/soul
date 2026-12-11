@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "version": "0.10.0",
+    "version": "0.14.2",
     "title": "Soul API",
     "description": "API Documentation for <b>Soul</b>, a SQLite REST and realtime server. "
   },
@@ -240,7 +240,7 @@
           },
           {
             "name": "_limit",
-            "description": "Number of rows per page.",
+            "description": "Number of rows per page (max MAX_PAGE_LIMIT, default 1000).",
             "in": "query",
             "type": "number",
             "default": 10
@@ -497,6 +497,18 @@
             "description": "If you want to delete row by any other field than primary key, use this parameter",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "fields": {
+                  "example": "any"
+                }
+              }
+            }
           }
         ],
         "responses": {

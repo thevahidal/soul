@@ -1,6 +1,6 @@
 const Joi = require('joi');
 
-const MAX_OPERATIONS = 100;
+const config = require('../config');
 
 const batch = Joi.object({
   query: Joi.object().required(),
@@ -15,7 +15,7 @@ const batch = Joi.object({
         }),
       )
       .min(1)
-      .max(MAX_OPERATIONS)
+      .max(config.maxBatchOperations)
       .required(),
   }).required(),
   cookies: Joi.object({
