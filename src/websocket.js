@@ -42,7 +42,8 @@ const handleUpgrade = (request, socket, head) => {
 
   const ip = request.socket.remoteAddress;
   const count = connectionsPerIp.get(ip) || 0;
-  if (count >= config.websocket.maxConnectionsPerIp) {
+  const max = config.websocket.maxConnectionsPerIp;
+  if (max > 0 && count >= max) {
     rejectUpgrade(socket, '429 Too Many Requests');
     return;
   }

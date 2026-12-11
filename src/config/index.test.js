@@ -92,7 +92,7 @@ describe('Config', () => {
     jest.resetModules();
     expect(require('./index').websocket).toEqual({
       maxPayload: 65536,
-      maxConnectionsPerIp: 20,
+      maxConnectionsPerIp: 0,
     });
   });
 
