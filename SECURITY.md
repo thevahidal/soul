@@ -4,7 +4,7 @@
 
 Only the latest release receives security fixes.
 
-Latest release: 0.14.2 <!-- x-release-please-version -->
+Latest release: 0.14.3 <!-- x-release-please-version -->
 
 ## Reporting a Vulnerability
 

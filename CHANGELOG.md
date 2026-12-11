@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.14.3](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.2...soul-cli-v0.14.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* cap _limit and batch operations ([#308](https://github.com/thevahidal/soul/issues/308)) ([4ade7f4](https://github.com/thevahidal/soul/commit/4ade7f4b18295d64504aae662594920a27cd8571))
+* harden websocket server against crashes and resource exhaustion ([#309](https://github.com/thevahidal/soul/issues/309)) ([d59d805](https://github.com/thevahidal/soul/commit/d59d80553ccbcd934d333591c68857b92b4d1504))
+* separate access and refresh tokens and rotate refresh tokens ([#310](https://github.com/thevahidal/soul/issues/310)) ([12e72d3](https://github.com/thevahidal/soul/commit/12e72d392bc63608ecbdbdaacc4d26602cca2fa0))
+
 ## [0.14.2](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.1...soul-cli-v0.14.2) (2026-12-05)
 
 
