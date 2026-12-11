@@ -28,6 +28,8 @@ const envVarsSchema = Joi.object()
 
     MAX_PAGE_LIMIT: Joi.number().integer().positive().default(1000),
     MAX_BATCH_OPERATIONS: Joi.number().integer().positive().default(100),
+    WS_MAX_PAYLOAD_BYTES: Joi.number().integer().positive().default(65536),
+    WS_MAX_CONNECTIONS_PER_IP: Joi.number().integer().min(0).default(0),
 
     EXTENSIONS: Joi.string().default(null),
 
@@ -148,6 +150,10 @@ module.exports = {
 
   maxPageLimit: envVars.MAX_PAGE_LIMIT,
   maxBatchOperations: envVars.MAX_BATCH_OPERATIONS,
+  websocket: {
+    maxPayload: envVars.WS_MAX_PAYLOAD_BYTES,
+    maxConnectionsPerIp: envVars.WS_MAX_CONNECTIONS_PER_IP,
+  },
 
   extensions: {
     path: argv.extensions || envVars.EXTENSIONS,
