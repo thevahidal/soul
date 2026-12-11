@@ -115,7 +115,7 @@ const listTableRows = async (req, res, next) => {
       default: 1
     }
     #swagger.parameters['_limit'] = {
-      description: 'Number of rows per page (max MAX_PAGE_LIMIT, default 1000).',
+      description: 'Number of rows per page (capped by MAX_PAGE_LIMIT, 1000 by default).',
       in: 'query',
       type: 'number',
       default: 10
