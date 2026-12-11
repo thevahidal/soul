@@ -1,9 +1,11 @@
 const Joi = require('joi');
 
+const config = require('../config');
+
 const listTableRows = Joi.object({
   query: Joi.object({
     _page: Joi.number().integer().min(1).default(1),
-    _limit: Joi.number().integer().min(1).default(10),
+    _limit: Joi.number().integer().min(1).max(config.maxPageLimit).default(10),
     _search: Joi.string(),
     _ordering: Joi.string().regex(/^[\w.,-]+$/),
     _schema: Joi.string(),

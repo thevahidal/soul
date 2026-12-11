@@ -19,6 +19,22 @@ describe('Config', () => {
     expect(config.rateLimit.max).toBe(3);
   });
 
+  it('reads MAX_PAGE_LIMIT and MAX_BATCH_OPERATIONS with defaults', () => {
+    delete process.env.MAX_PAGE_LIMIT;
+    delete process.env.MAX_BATCH_OPERATIONS;
+    jest.resetModules();
+    let config = require('./index');
+    expect(config.maxPageLimit).toBe(1000);
+    expect(config.maxBatchOperations).toBe(100);
+
+    process.env.MAX_PAGE_LIMIT = '50';
+    process.env.MAX_BATCH_OPERATIONS = '5';
+    jest.resetModules();
+    config = require('./index');
+    expect(config.maxPageLimit).toBe(50);
+    expect(config.maxBatchOperations).toBe(5);
+  });
+
   it('falls back to schema defaults when rate limit env vars are not set', () => {
     delete process.env.RATE_LIMIT_WINDOW_MS;
     delete process.env.RATE_LIMIT_MAX_REQUESTS;

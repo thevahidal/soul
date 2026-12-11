@@ -26,6 +26,9 @@ const envVarsSchema = Joi.object()
     RATE_LIMIT_WINDOW_MS: Joi.number().positive().default(1000),
     RATE_LIMIT_MAX_REQUESTS: Joi.number().positive().default(10),
 
+    MAX_PAGE_LIMIT: Joi.number().integer().positive().default(1000),
+    MAX_BATCH_OPERATIONS: Joi.number().integer().positive().default(100),
+
     EXTENSIONS: Joi.string().default(null),
 
     COOKIE_SAMESITE: Joi.string().valid('lax', 'strict', 'none').default('lax'),
@@ -142,6 +145,9 @@ module.exports = {
     windowMs: envVars.RATE_LIMIT_WINDOW_MS,
     max: envVars.RATE_LIMIT_MAX_REQUESTS,
   },
+
+  maxPageLimit: envVars.MAX_PAGE_LIMIT,
+  maxBatchOperations: envVars.MAX_BATCH_OPERATIONS,
 
   extensions: {
     path: argv.extensions || envVars.EXTENSIONS,

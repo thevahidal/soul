@@ -128,7 +128,7 @@ describe('POST /api/batch', () => {
     expect(badMethod.status).toEqual(400);
   });
 
-  it('rejects more than 100 operations', async () => {
+  it('rejects more than MAX_BATCH_OPERATIONS operations', async () => {
     const res = await postBatch(
       Array.from({ length: 101 }, () => insertUser('BatchTooMany')),
     );
