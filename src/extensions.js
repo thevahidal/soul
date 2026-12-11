@@ -4,7 +4,7 @@ const path = require('path');
 const config = require('./config');
 const { decodeToken, toBoolean } = require('./utils');
 const logger = require('./utils/logger');
-const { responseMessages } = require('./constants');
+const { authConstants, responseMessages } = require('./constants');
 const { authService } = require('./services');
 
 const { path: extensionsPath } = config.extensions;
@@ -29,7 +29,11 @@ const withAuth = (auth, handler, db) => async (req, res) => {
 
   let payload;
   try {
-    payload = await decodeToken(req.cookies?.accessToken, config.tokenSecret);
+    payload = await decodeToken(
+      req.cookies?.accessToken,
+      config.tokenSecret,
+      authConstants.ACCESS_TOKEN_SUBJECT,
+    );
     req.user = payload;
   } catch {
     return res

@@ -17,7 +17,7 @@ function queryString(params) {
 describe('Rows Endpoints', () => {
   it('GET /tables/:name/rows should return a list of all rows', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -37,7 +37,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows?_limit=8&_schema=firstName,lastName&_ordering:-firstName&_page=2: should query the rows by the provided query params', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -78,7 +78,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows?_ordering:userId.firstName&_extend=userId: should return the rows ordered by the related table field', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -107,7 +107,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should return a null field', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -123,7 +123,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should successfully retrieve users created after 2010-01-01 00:00:00.', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -148,7 +148,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should successfully retrieve users created before 2008-01-20 00:00:00.', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -173,7 +173,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should successfully retrieve users created at 2013-01-08 00:00:00', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -198,7 +198,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should successfully retrieve users created at 2007-01-08 00:00:00', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -215,7 +215,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows: should successfully retrieve users that are not created at 2021-01-08 00:00:00', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -240,7 +240,7 @@ describe('Rows Endpoints', () => {
 
   it('POST /tables/:name/rows should insert a new row and return the lastInsertRowid', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -257,7 +257,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows/:pks should return a row by its primary key', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -276,7 +276,7 @@ describe('Rows Endpoints', () => {
 
   it('PUT /tables/:name/rows/:pks should update a row by its primary key and return the number of changes', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -290,7 +290,7 @@ describe('Rows Endpoints', () => {
 
   it('DELETE /tables/:name/rows/:pks should delete a row by its primary key and return the number of changes', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -305,7 +305,7 @@ describe('Rows Endpoints', () => {
 
   it('POST /tables/:name/rows should insert a new row if any of the value of the object being inserted is null', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -327,7 +327,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows should return values if any of the IDs from the array match the user ID.', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -343,7 +343,7 @@ describe('Rows Endpoints', () => {
 
   it('GET /tables/:name/rows should return values if the provided ID matches the user ID.', async () => {
     const accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -362,7 +362,7 @@ describe('Rows Endpoints', () => {
   describe('SQL injection regression', () => {
     it('treats a quote-breaking _filters value as a literal, not SQL', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -381,7 +381,7 @@ describe('Rows Endpoints', () => {
 
     it('returns a 400 for a _filters field that does not exist on the table', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -398,7 +398,7 @@ describe('Rows Endpoints', () => {
 
     it('returns a 404 (not a 500) for a crafted table name in the URL path, and leaves the table intact', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -421,7 +421,7 @@ describe('Rows Endpoints', () => {
 
     it('does not let a PUT field value inject SQL to modify other columns', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );

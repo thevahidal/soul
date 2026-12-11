@@ -13,7 +13,12 @@ describe('Auth Endpoints', () => {
   describe('User Endpoints', () => {
     it('POST /tables/_users/rows should register a user', async () => {
       const accessToken = await generateToken(
-        { username: 'John', userId: 1, isSuperuser: true },
+        {
+          subject: 'accessToken',
+          username: 'John',
+          userId: 1,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -41,7 +46,7 @@ describe('Auth Endpoints', () => {
 
     it('POST /tables/_users/rows should throw 400 error if username is not passed', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -63,7 +68,7 @@ describe('Auth Endpoints', () => {
 
     it('POST /tables/_users/rows should throw 400 error if password is not passed', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -81,7 +86,7 @@ describe('Auth Endpoints', () => {
 
     it('POST /tables/_users/rows should return 500 for an unexpected database error', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -103,7 +108,7 @@ describe('Auth Endpoints', () => {
 
     it('POST /tables/_users/rows should throw 400 error if the password is not strong', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -130,7 +135,7 @@ describe('Auth Endpoints', () => {
 
     it('POST /tables/_users/rows should throw 409 error if the username is taken', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -155,7 +160,7 @@ describe('Auth Endpoints', () => {
 
     it('GET /tables/_users/rows should return list of users', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -177,7 +182,7 @@ describe('Auth Endpoints', () => {
 
     it('GET /tables/_users/rows/:id should retrive a single user', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -199,7 +204,7 @@ describe('Auth Endpoints', () => {
 
     it('PUT /tables/_users/rows/:id should update a user', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -226,7 +231,7 @@ describe('Auth Endpoints', () => {
 
     it('DELETE /tables/_users/rows/:id should remove a user', async () => {
       const accessToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -317,7 +322,12 @@ describe('Auth Endpoints', () => {
   describe('Refresh Access Token Endpoint', () => {
     it('GET /auth/token/refresh should refresh the access and refresh tokens', async () => {
       const refreshToken = await generateToken(
-        { username: 'John', userId: 1, isSuperuser: true },
+        {
+          subject: 'refreshToken',
+          username: 'John',
+          userId: 1,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -339,12 +349,80 @@ describe('Auth Endpoints', () => {
         ]),
       );
     });
+
+    it('GET /auth/token/refresh rejects a reused (rotated) refresh token', async () => {
+      const refreshToken = await generateToken(
+        {
+          subject: 'refreshToken',
+          username: 'John',
+          userId: 1,
+          isSuperuser: true,
+        },
+        config.tokenSecret,
+        '1H',
+      );
+
+      const first = await requestWithSupertest
+        .get('/api/auth/token/refresh')
+        .set('Cookie', [`refreshToken=${refreshToken}`]);
+      expect(first.status).toEqual(200);
+
+      const reuse = await requestWithSupertest
+        .get('/api/auth/token/refresh')
+        .set('Cookie', [`refreshToken=${refreshToken}`]);
+      expect(reuse.status).toEqual(403);
+      expect(reuse.body.message).toBe('Invalid refresh token');
+    });
+
+    it('GET /auth/token/refresh rejects an access token', async () => {
+      const accessToken = await generateToken(
+        {
+          subject: 'accessToken',
+          username: 'John',
+          userId: 1,
+          isSuperuser: true,
+        },
+        config.tokenSecret,
+        '1H',
+      );
+
+      const res = await requestWithSupertest
+        .get('/api/auth/token/refresh')
+        .set('Cookie', [`refreshToken=${accessToken}`]);
+
+      expect(res.status).toEqual(403);
+      expect(res.body.message).toBe('Invalid refresh token');
+    });
+
+    it('rejects a refresh token used as an access token', async () => {
+      const refreshToken = await generateToken(
+        {
+          subject: 'refreshToken',
+          username: 'John',
+          userId: 1,
+          isSuperuser: true,
+        },
+        config.tokenSecret,
+        '1H',
+      );
+
+      const res = await requestWithSupertest
+        .get('/api/tables')
+        .set('Cookie', [`accessToken=${refreshToken}`]);
+
+      expect(res.status).toEqual(401);
+    });
   });
 
   describe('Change Password Endpoint', () => {
     it('PUT /auth/change-password/ should change a password', async () => {
       const accessToken = await generateToken(
-        { username: 'John', userId: 2, isSuperuser: true },
+        {
+          subject: 'accessToken',
+          username: 'John',
+          userId: 2,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -386,7 +464,12 @@ describe('Auth Endpoints', () => {
 
     it('PUT /auth/change-password/ should throw  401 error if the current password is not valid', async () => {
       const accessToken = await generateToken(
-        { username: 'John', userId: 2, isSuperuser: true },
+        {
+          subject: 'accessToken',
+          username: 'John',
+          userId: 2,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -413,7 +496,12 @@ describe('Auth Endpoints', () => {
 
     it('PUT /auth/change-password/ should throw 401 if the user id in the token does not exist', async () => {
       const accessToken = await generateToken(
-        { username: 'ghost', userId: 999999, isSuperuser: true },
+        {
+          subject: 'accessToken',
+          username: 'ghost',
+          userId: 999999,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -434,7 +522,12 @@ describe('Auth Endpoints', () => {
 
     it('PUT /auth/change-password/ should throw 400 if the new password is weak', async () => {
       const accessToken = await generateToken(
-        { username: 'John', userId: 2, isSuperuser: true },
+        {
+          subject: 'accessToken',
+          username: 'John',
+          userId: 2,
+          isSuperuser: true,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -462,7 +555,7 @@ describe('Auth Endpoints', () => {
 
     beforeAll(async () => {
       superuserToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );
@@ -505,7 +598,12 @@ describe('Auth Endpoints', () => {
 
     it('GET /auth/token/refresh returns 401 USER_NOT_FOUND_ERROR for a nonexistent user id', async () => {
       const refreshToken = await generateToken(
-        { username: 'ghost', userId: 999999, isSuperuser: false },
+        {
+          subject: 'refreshToken',
+          username: 'ghost',
+          userId: 999999,
+          isSuperuser: false,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -520,7 +618,12 @@ describe('Auth Endpoints', () => {
 
     it('GET /auth/token/refresh returns 401 ROLE_NOT_FOUND_ERROR for a user with no role assigned', async () => {
       const refreshToken = await generateToken(
-        { username: 'NoRoleUser', userId: noRoleUserId, isSuperuser: false },
+        {
+          subject: 'refreshToken',
+          username: 'NoRoleUser',
+          userId: noRoleUserId,
+          isSuperuser: false,
+        },
         config.tokenSecret,
         '1H',
       );
@@ -794,7 +897,7 @@ describe('Auth Endpoints', () => {
     // belong to any number of roles."
     it('allows assigning a second role to a user that already has one', async () => {
       const superuserToken = await generateToken(
-        { username: 'John', isSuperuser: true },
+        { subject: 'accessToken', username: 'John', isSuperuser: true },
         config.tokenSecret,
         '1H',
       );

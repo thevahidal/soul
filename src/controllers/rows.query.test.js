@@ -22,7 +22,7 @@ describe('Rows query params', () => {
 
   beforeAll(async () => {
     accessToken = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );

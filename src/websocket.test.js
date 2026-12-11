@@ -69,7 +69,7 @@ describe('websocket', () => {
 
   it('accepts a connection with a valid superuser access token', async () => {
     const token = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );
@@ -88,7 +88,7 @@ describe('websocket', () => {
 
   it('broadcasts an INSERT to a subscribed client', async () => {
     const token = await generateToken(
-      { username: 'John', isSuperuser: true },
+      { subject: 'accessToken', username: 'John', isSuperuser: true },
       config.tokenSecret,
       '1H',
     );

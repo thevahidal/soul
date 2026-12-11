@@ -139,18 +139,24 @@ const refreshAccessToken = async (req, res) => {
   const refreshTokenFromCookies = req.cookies.refreshToken;
 
   try {
-    // check if the refresh token is revoked
+    // extract the payload from the token and verify it
+    const payload = await decodeToken(
+      refreshTokenFromCookies,
+      config.tokenSecret,
+      authConstants.REFRESH_TOKEN_SUBJECT,
+    );
+
     if (isRefreshTokenRevoked({ refreshToken: refreshTokenFromCookies })) {
       return res
         .status(403)
         .send({ message: errorMessage.INVALID_REFRESH_TOKEN_ERROR });
     }
 
-    // extract the payload from the token and verify it
-    const payload = await decodeToken(
-      refreshTokenFromCookies,
-      config.tokenSecret,
-    );
+    // rotate: a refresh token can only be used once
+    authService.saveRevokedRefreshToken({
+      refreshToken: refreshTokenFromCookies,
+      expiresAt: payload.exp,
+    });
 
     // find the user
     const users = authService.getUsersById({ userId: payload.userId });
@@ -262,7 +268,11 @@ const removeTokens = async (req, res) => {
 
   try {
     // decode the token
-    const payload = await decodeToken(refreshToken, config.tokenSecret);
+    const payload = await decodeToken(
+      refreshToken,
+      config.tokenSecret,
+      authConstants.REFRESH_TOKEN_SUBJECT,
+    );
 
     // store the refresh token in the _revoked_refresh_tokens table
     authService.saveRevokedRefreshToken({
