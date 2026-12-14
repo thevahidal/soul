@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.4](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.3...soul-cli-v0.14.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* never expose password hashes through queries or joins ([dd064c0](https://github.com/thevahidal/soul/commit/dd064c0df295eddceea17109c7385eae23f2bba6))
+
 ## [0.14.3](https://github.com/thevahidal/soul/compare/soul-cli-v0.14.2...soul-cli-v0.14.3) (2026-12-11)
 
 
