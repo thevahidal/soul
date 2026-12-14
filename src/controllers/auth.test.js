@@ -944,4 +944,112 @@ describe('Auth Endpoints', () => {
       expect(userRoles.body.data).toHaveLength(2);
     });
   });
+  // GHSA-63mq-hhp5-79mp
+  describe('Password hash exposure', () => {
+    let superuser;
+    let user;
+    let notesReader;
+
+    const get = (path, cookie = superuser) =>
+      requestWithSupertest.get(`/api/tables${path}`).set('Cookie', [cookie]);
+
+    const cookieFor = async (payload) => {
+      const token = await generateToken(
+        { subject: 'accessToken', ...payload },
+        config.tokenSecret,
+        '1H',
+      );
+      return `accessToken=${token}`;
+    };
+
+    beforeAll(async () => {
+      superuser = await cookieFor({ isSuperuser: true });
+      const [role] = authService.getDefaultRole();
+      user = await cookieFor({ isSuperuser: false, roleIds: [role.id] });
+
+      await requestWithSupertest
+        .post('/api/tables')
+        .set('Cookie', [superuser])
+        .send({
+          name: 'private_notes',
+          schema: [
+            {
+              name: 'owner',
+              type: 'NUMERIC',
+              foreignKey: { table: '_Users', column: 'id' },
+            },
+          ],
+        });
+      await requestWithSupertest
+        .post('/api/tables/private_notes/rows')
+        .set('Cookie', [superuser])
+        .send({ fields: { owner: 1 } });
+
+      // a role that can read private_notes but not _users
+      const insert = (table, fields) =>
+        requestWithSupertest
+          .post(`/api/tables/${table}/rows`)
+          .set('Cookie', [superuser])
+          .send({ fields });
+      const { body } = await insert('_roles', { name: 'notes-reader' });
+      const roleId = body.data.lastInsertRowid;
+      await insert('_roles_permissions', {
+        role_id: roleId,
+        table_name: 'private_notes',
+        create: 0,
+        read: 1,
+        update: 0,
+        delete: 0,
+      });
+      notesReader = await cookieFor({ isSuperuser: false, roleIds: [roleId] });
+    });
+
+    it.each([
+      '/_users_roles/rows?_extend=user_id',
+      '/_users_roles/rows/1?_extend=user_id',
+      '/private_notes/rows?_extend=owner',
+    ])('leaves secrets out of %s', async (path) => {
+      const res = await get(path);
+
+      expect(res.status).toEqual(200);
+      const [row] = res.body.data;
+      const joined = row.user_id_data || row.owner_data;
+      expect(joined).toHaveProperty('username');
+      expect(joined).not.toHaveProperty('hashed_password');
+      expect(joined).not.toHaveProperty('salt');
+    });
+
+    it.each([
+      '/_users/rows?_aggregate=max:hashed_password',
+      '/_users/rows?_group_by=salt',
+      '/_users/rows?_distinct=hashed_password',
+      '/_users/rows?_filters=hashed_password__startswith:$2b$',
+      '/_users/rows?_ordering=hashed_password',
+      '/_users/rows?_schema=salt',
+      '/_users/rows/$2b$?_lookup_field=hashed_password',
+      '/_users_roles/rows?_ordering=user_id.hashed_password',
+    ])('rejects %s', async (path) => {
+      const res = await get(path, user);
+
+      expect(res.status).toEqual(400);
+      expect(res.body.message).toMatch(/does not exist/);
+    });
+
+    it('does not search secret columns', async () => {
+      const res = await get('/_users/rows?_search=$2b$', user);
+
+      expect(res.status).toEqual(200);
+      expect(res.body.data).toHaveLength(0);
+    });
+
+    it.each([
+      '/private_notes/rows?_extend=owner',
+      '/private_notes/rows/1?_extend=owner',
+      '/private_notes/rows?_ordering=owner.username',
+    ])('requires read permission on the joined table: %s', async (path) => {
+      const res = await get(path, notesReader);
+
+      expect(res.status).toEqual(403);
+    });
+  });
 });

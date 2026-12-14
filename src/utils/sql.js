@@ -5,6 +5,11 @@
 // itself an injection defense, just correct SQLite identifier quoting --
 // only call it on names that have already been validated below.
 
+const { dbConstants } = require('../constants');
+
+const { USERS_TABLE, tableFields } = dbConstants;
+const secretColumns = [tableFields.HASHED_PASSWORD, tableFields.SALT];
+
 const operators = {
   eq: '=',
   lt: '<',
@@ -86,8 +91,15 @@ const getValidatedTableName = (db, tableName) => {
 // Uses the pragma_table_info(?) table-valued-function form (SQLite >=3.16)
 // instead of `PRAGMA table_info(...)`, which doesn't support bound params --
 // this form is a plain SELECT with a function-call argument, so it does.
+// Secret columns are left out so no query can select, filter or sort by them.
 const getTableColumns = (db, tableName) => {
-  return db.prepare('SELECT * FROM pragma_table_info(?)').all(tableName);
+  const columns = db
+    .prepare('SELECT * FROM pragma_table_info(?)')
+    .all(tableName);
+
+  return tableName === USERS_TABLE
+    ? columns.filter((column) => !secretColumns.includes(column.name))
+    : columns;
 };
 
 const assertValidColumnName = (db, tableName, columnName) => {

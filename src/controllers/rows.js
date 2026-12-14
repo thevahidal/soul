@@ -1,10 +1,13 @@
+const config = require('../config');
 const db = require('../db/index');
-const { rowService } = require('../services');
+const { responseMessages } = require('../constants');
+const { rowService, authService } = require('../services');
 const {
   assertValidTableName,
   assertValidColumnName,
   invalidRequestError,
   quoteIdentifier,
+  getTableColumns,
 } = require('../utils/sql');
 const {
   buildFilterClause,
@@ -29,6 +32,27 @@ const resolveLookupField = (tableName, lookupField) => {
     .prepare('SELECT * FROM pragma_table_info(?)')
     .all(tableName)
     .find((field) => field.pk === 1).name;
+};
+
+// Joining a table exposes its rows, so it needs read permission too.
+const getReadableForeignKey = (user, tableName, field) => {
+  const info = rowService.getForeignKeyInfo(tableName, field);
+
+  if (
+    config.auth &&
+    !authService.hasTablePermission({
+      payload: user || null,
+      tableName: info.joinedTableName,
+      verb: 'GET',
+    })
+  ) {
+    throw invalidRequestError(
+      responseMessages.errorMessage.NOT_AUTHORIZED_ERROR,
+      403,
+    );
+  }
+
+  return info;
 };
 
 // Core row writes: sync, throw on failure, shared with the batch endpoint.
@@ -207,9 +231,7 @@ const listTableRows = async (req, res, next) => {
     }
     try {
       // get all fields of the table
-      const fields = db
-        .prepare('SELECT * FROM pragma_table_info(?)')
-        .all(tableName);
+      const fields = getTableColumns(db, tableName);
       whereString += '(';
       whereString += fields
         .map((field) => {
@@ -295,7 +317,11 @@ const listTableRows = async (req, res, next) => {
           const [relation, field] = cleanOrder.split('.');
 
           if (!joins[relation]) {
-            joins[relation] = rowService.getForeignKeyInfo(tableName, relation);
+            joins[relation] = getReadableForeignKey(
+              req.user,
+              tableName,
+              relation,
+            );
             extendString += ` LEFT JOIN ${joins[relation].joinedTableName} ON ${joins[relation].joinedTableName}.${joins[relation].foreignKey.to} = ${tableName}.${relation}`;
           }
 
@@ -382,7 +408,8 @@ const listTableRows = async (req, res, next) => {
           joinedTableName = joins[extendedField].joinedTableName;
           joinedTableFields = joins[extendedField].joinedTableFields;
         } else {
-          const foreignKeyInfo = rowService.getForeignKeyInfo(
+          const foreignKeyInfo = getReadableForeignKey(
+            req.user,
             tableName,
             extendedField,
           );
@@ -419,7 +446,7 @@ const listTableRows = async (req, res, next) => {
     params += `_extend=${_extend}&`;
 
     if (foreignKeyError.error) {
-      return res.status(400).json({
+      return res.status(foreignKeyError.error.status || 400).json({
         message: foreignKeyError.message,
         error: foreignKeyError.error,
       });
@@ -662,22 +689,10 @@ const getRowInTableByPK = async (req, res, next) => {
   let extendString = '';
   if (_extend) {
     const extendFields = _extend.split(',');
-    extendFields.forEach((extendedField) => {
+    for (const extendedField of extendFields) {
       try {
-        const foreignKey = db
-          .prepare('SELECT * FROM pragma_foreign_key_list(?)')
-          .all(tableName)
-          .find((fk) => fk.from === extendedField);
-
-        if (!foreignKey) {
-          throw new Error('Foreign key not found');
-        }
-
-        const { table: joinedTableName } = foreignKey;
-
-        const joinedTableFields = db
-          .prepare('SELECT * FROM pragma_table_info(?)')
-          .all(joinedTableName);
+        const { foreignKey, joinedTableName, joinedTableFields } =
+          getReadableForeignKey(req.user, tableName, extendedField);
 
         extendString += ` LEFT JOIN ${joinedTableName} ON ${joinedTableName}.${foreignKey.to} = ${tableName}.${extendedField}`;
 
@@ -700,12 +715,12 @@ const getRowInTableByPK = async (req, res, next) => {
 
         schemaString += extendFieldsString;
       } catch (error) {
-        return res.status(400).json({
+        return res.status(error.status || 400).json({
           message: error.message,
           error: error,
         });
       }
-    });
+    }
   }
 
   try {

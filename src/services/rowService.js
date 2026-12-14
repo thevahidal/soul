@@ -1,5 +1,5 @@
 const { apiConstants } = require('../constants');
-const { quoteIdentifier } = require('../utils/sql');
+const { quoteIdentifier, getTableColumns } = require('../utils/sql');
 
 module.exports = (db) => {
   return {
@@ -118,10 +118,11 @@ module.exports = (db) => {
         throw new Error(`Foreign key not found for field '${field}'`);
       }
 
-      const joinedTableName = foreignKey.table;
-      const joinedTableFields = db
-        .prepare('SELECT * FROM pragma_table_info(?)')
-        .all(joinedTableName);
+      // REFERENCES is case-insensitive; permissions need the real table name.
+      const joinedTableName = db
+        .prepare('SELECT name FROM sqlite_master WHERE name = ? COLLATE NOCASE')
+        .get(foreignKey.table).name;
+      const joinedTableFields = getTableColumns(db, joinedTableName);
 
       return { foreignKey, joinedTableName, joinedTableFields };
     },
